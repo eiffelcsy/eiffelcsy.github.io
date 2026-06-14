@@ -1,9 +1,12 @@
 <script setup lang="ts">
 const PHRASES = [
-  'building machines that imagine',
-  'predictive world models for embodied agents',
-  'cross-modal scene understanding',
-  'the embodiment problem, restated',
+  'drinking a flat white',
+  'struggling with latex',
+  'reading a researchpaper',
+  'refactoring something unnecessary',
+  'staring at terminal output',
+  'making graphs look convincing',
+  'reading docs again'
 ]
 
 const TYPE_MS = 78

@@ -22,7 +22,7 @@ function padIdx(n: number) {
         <p class="hero__kicker" data-reveal>~/home — last updated 2026.05.18</p>
         <h1 class="hero__name" data-reveal>Eiffel Chong.</h1>
         <p class="hero__role" data-reveal>
-          ai researcher<span class="dot">·</span>world models<span class="dot">·</span>embodied intelligence
+          ai researcher<span class="dot">·</span>world models<span class="dot">·</span>ai safety
         </p>
         <div class="prompt" data-reveal>
           <span class="prompt__cmd" />currently:&nbsp;<HeroTyping />
@@ -61,18 +61,6 @@ function padIdx(n: number) {
       </div>
     </section>
 
-    <!-- ── RESEARCH ── -->
-    <section id="research" class="section">
-      <div class="col">
-        <SectionLabel label="~/research" />
-        <div class="empty-state" data-reveal>
-          <span class="empty-state__glyph">—</span>
-          <p class="empty-state__msg">no entries yet</p>
-          <p class="empty-state__hint">research projects will appear here</p>
-        </div>
-      </div>
-    </section>
-
     <!-- ── PUBLICATIONS ── -->
     <section id="publications" class="section">
       <div class="col">
@@ -103,6 +91,18 @@ function padIdx(n: number) {
           <span class="empty-state__glyph">—</span>
           <p class="empty-state__msg">no posts yet</p>
           <p class="empty-state__hint">writing will appear here when published</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SIDEQUESTS ── -->
+    <section id="sidequests" class="section">
+      <div class="col">
+        <SectionLabel label="~/sidequests" />
+        <div class="empty-state" data-reveal>
+          <span class="empty-state__glyph">—</span>
+          <p class="empty-state__msg">no entries yet</p>
+          <p class="empty-state__hint">side projects and experiments will appear here</p>
         </div>
       </div>
     </section>

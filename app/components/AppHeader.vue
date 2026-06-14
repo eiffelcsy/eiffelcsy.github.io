@@ -3,9 +3,9 @@ const route = useRoute()
 
 const navLinks = [
   { href: '/#about', label: 'about' },
-  { href: '/#research', label: 'research' },
   { href: '/#publications', label: 'publications' },
   { href: '/#blog', label: 'blog' },
+  { href: '/#sidequests', label: 'sidequests' },
   { href: '/#contact', label: 'contact' },
 ]
 </script>
