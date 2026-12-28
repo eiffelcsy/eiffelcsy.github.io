@@ -2,41 +2,9 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
-  modules: [
-    '@nuxtjs/tailwindcss',
-    '@nuxt/content',
-    '@nuxtjs/google-fonts',
-  ],
-
-  googleFonts: {
-    families: {
-      'JetBrains Mono': { wght: [400, 500, 600] },
-      Newsreader: {
-        ital: [400, 500],
-        wght: [400, 500, 600],
-      },
-      'EB Garamond': {
-        ital: [400, 500],
-        wght: [400, 500, 600],
-      },
-    },
-    display: 'swap',
-    preconnect: true,
-    download: false,
-  },
-
-  content: {
-    build: {
-      markdown: {
-        highlight: {
-          theme: 'github-light',
-          langs: ['python', 'typescript', 'javascript', 'bash', 'json', 'yaml'],
-        },
-      },
-    },
-  },
-
   css: ['~/assets/css/global.css'],
+
+  experimental: { viewTransition: true },
 
   nitro: {
     prerender: {
@@ -53,11 +21,12 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'description', content: 'AI researcher interested in world models, embodied intelligence, computer vision and trustworthy AI.' },
       ],
-      htmlAttrs: {
-        lang: 'en',
-        'data-aesthetic': 'mono-serif',
-        'data-theme': 'light',
-      },
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/hanken-grotesk.woff2', crossorigin: '' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/gloock.woff2', crossorigin: '' },
+      ],
+      htmlAttrs: { lang: 'en' },
     },
   },
 })

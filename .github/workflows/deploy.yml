@@ -28,9 +28,6 @@ jobs:
       - name: Install dependencies
         run: npm install --ignore-scripts
 
-      - name: Build native addons
-        run: npm rebuild better-sqlite3
-
       - name: Generate static site
         run: npm run generate
 

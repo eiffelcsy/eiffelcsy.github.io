@@ -1,125 +1,105 @@
 <script setup lang="ts">
+import { projects, publications } from '~/work'
+
 useScrollReveal()
+const { night } = useNight()
+const heading = ref<HTMLElement | null>(null)
 
-const { data: posts } = await useAsyncData('blog-list', () =>
-  queryCollection('blog').order('date', 'DESC').all()
-)
+const interests = [
+  { name: 'World models', note: 'Imagining what comes next', motion: 'predict' },
+  { name: 'Embodied intelligence', note: 'Learning by touch', motion: 'touch' },
+  { name: 'Computer vision', note: 'Reading form from light', motion: 'see' },
+  { name: 'Trustworthy AI', note: 'Holding steady', motion: 'steady' },
+]
 
-function fmtDate(d: string) {
-  return d.replace(/-/g, '.')
-}
-
-function padIdx(n: number) {
-  return String(n + 1).padStart(2, '0')
-}
+// The interest nearest the middle of the screen is the active one; a mouse can pick another.
+const active = ref(-1)
+const rows = ref<HTMLElement[]>([])
+let io: IntersectionObserver | undefined
+onMounted(() => {
+  io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) active.value = rows.value.indexOf(e.target as HTMLElement)
+  }, { rootMargin: '-50% 0px -50% 0px' })
+  rows.value.forEach((r) => io!.observe(r))
+})
+onUnmounted(() => io?.disconnect())
 </script>
 
 <template>
-  <main>
-    <!-- ── HERO ── -->
-    <section id="home" class="section section--hero">
-      <div class="col">
-        <p class="hero__kicker" data-reveal>~/home — last updated 2026.05.18</p>
-        <h1 class="hero__name" data-reveal>Eiffel Chong.</h1>
-        <p class="hero__role" data-reveal>
-          ai researcher<span class="dot">·</span>world models<span class="dot">·</span>ai safety
+  <main id="top">
+    <section class="hero">
+      <div class="hero__pin">
+        <ClientOnly><WorldCanvas v-if="heading" :night="night" :heading="heading" /></ClientOnly>
+        <h1 ref="heading" class="name"><span>Eiffel</span>{{ ' ' }}<span>Chong</span></h1>
+        <ClientOnly><TinyArm v-if="heading" :heading="heading" /></ClientOnly>
+      </div>
+    </section>
+
+    <section id="about" class="about">
+      <h2 data-reveal>About</h2>
+      <p class="statement" data-reveal>
+        I am an aspiring AI researcher. I want to build systems that can perceive, reason and act reliably in the
+        real world.
+      </p>
+      <ul class="interests" aria-label="Interests">
+        <li
+          v-for="(item, i) in interests"
+          :key="item.name"
+          ref="rows"
+          :data-on="active === i"
+          data-reveal
+          @pointerenter="$event.pointerType === 'mouse' && (active = i)"
+        >
+          <span class="interests__name" :class="item.motion">{{ item.name }}</span>
+          <span class="interests__note">{{ item.note }}</span>
+        </li>
+      </ul>
+      <div class="facts">
+        <p data-reveal>
+          My focus is on benchmarking world models, AI safety and trustworthy embodied agents.
         </p>
-        <div class="prompt" data-reveal>
-          <span class="prompt__cmd" />currently:&nbsp;<HeroTyping />
-        </div>
+        <p data-reveal>
+          I am a final-year undergraduate at Singapore Management University, studying for a
+          <a class="link link--set" href="https://computing.smu.edu.sg/bsc-information-systems/curriculum" target="_blank" rel="noopener">Bachelor of Science in Information Systems</a>.
+          This website is where I try to make some of my thinking legible, to myself and to anyone else who is curious.
+        </p>
       </div>
     </section>
 
-    <!-- ── ABOUT ── -->
-    <section id="about" class="section">
-      <div class="col">
-        <SectionLabel label="~/about" />
-        <div data-reveal>
-          <p class="lede">
-            I am an aspiring AI researcher with interests in <em>world models</em>, <em>embodied intelligence</em>,
-            <em>computer vision</em>, and <em>trustworthy AI</em> — building systems that can perceive, reason,
-            and act reliably in the real world.
+    <section id="projects" class="projects">
+      <h2 data-reveal>Projects</h2>
+      <ul class="cards">
+        <li v-for="work in projects" :key="work.slug" data-reveal><WorkCard :work="work" /></li>
+      </ul>
+    </section>
+
+    <section id="publications" class="papers">
+      <h2 data-reveal>Publications</h2>
+      <article v-for="work in publications" :key="work.slug" data-reveal>
+        <div class="papers__text">
+          <h3><NuxtLink :to="`/work/${work.slug}`">{{ work.title }}</NuxtLink></h3>
+          <p>{{ work.line }}</p>
+          <p class="papers__status">{{ work.status }}</p>
+          <p class="papers__links">
+            <NuxtLink class="link link--set" :to="`/work/${work.slug}`" :aria-label="`Read about ${work.title}`">Read more</NuxtLink>
+            <a v-for="l in work.links" :key="l.href" class="link link--set" :href="l.href" target="_blank" rel="noopener" :aria-label="`${work.title}: ${l.label}`">{{ l.label }}</a>
           </p>
-          <p class="lede">
-            I am currently a final year undergraduate student at <em>Singapore Management University</em>, 
-            where I am pursuing a <a href="https://computing.smu.edu.sg/bsc-information-systems/curriculum" target="_blank" rel="noopener">Bachelor of Science in Information Systems</a>. This website is where 
-            I try to make some of my thinking legible — to myself, and to anyone else who is curious. 
-          </p>
         </div>
-
-        <div class="about__grid" data-reveal>
-          <div class="about__portrait">
-            <div class="about__portrait-placeholder">portrait →</div>
-            <p class="about__caption">eiffel · on the eiffel tower, 2026</p>
-          </div>
-          <dl class="keys">
-            <dt>location</dt>     <dd>Singapore / remote</dd>
-            <dt>focus</dt>        <dd>benchmarking world models, ai safety, trustworthy embodied agents</dd>
-            <dt>elsewhere</dt>    <dd><NuxtLink href="#contact">github · scholar · twitter</NuxtLink></dd>
-          </dl>
-        </div>
-      </div>
+        <WorkFigure v-if="work.figure" :slug="work.slug" :figure="work.figure" />
+      </article>
     </section>
 
-    <!-- ── PUBLICATIONS ── -->
-    <section id="publications" class="section">
-      <div class="col">
-        <SectionLabel label="~/publications" />
-        <div class="empty-state" data-reveal>
-          <span class="empty-state__glyph">—</span>
-          <p class="empty-state__msg">no entries yet</p>
-          <p class="empty-state__hint">publications and preprints will appear here</p>
-        </div>
-      </div>
+    <section id="contact" class="contact">
+      <h2 data-reveal>Contact</h2>
+      <p class="contact__mail" data-reveal>
+        <a class="link" href="mailto:eiffelchongsy@outlook.com">eiffelchongsy@outlook.com</a>
+      </p>
+      <p class="contact__foot" data-reveal>
+        <a class="link link--set" href="https://github.com/eiffelcsy" target="_blank" rel="noopener">GitHub</a>
+        <span>Singapore</span>
+        <span>© 2026</span>
+      </p>
+      <div class="contact__world"><WorldCanvas :night="night" /></div>
     </section>
-
-    <!-- ── BLOG ── -->
-    <section id="blog" class="section">
-      <div class="col">
-        <SectionLabel label="~/blog" />
-        <ul v-if="posts && posts.length" class="rowlist" data-reveal>
-          <li v-for="(post, i) in posts" :key="post.path">
-            <span class="idx">{{ padIdx(i) }}</span>
-            <span class="date">{{ fmtDate(post.date) }}</span>
-            <NuxtLink :href="`/blog/${post.stem?.split('/').pop()}`" class="title">
-              {{ post.title }}
-            </NuxtLink>
-            <span class="meta">{{ post.category }} · {{ post.readTime }} min</span>
-          </li>
-        </ul>
-        <div v-else class="empty-state" data-reveal>
-          <span class="empty-state__glyph">—</span>
-          <p class="empty-state__msg">no posts yet</p>
-          <p class="empty-state__hint">writing will appear here when published</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── SIDEQUESTS ── -->
-    <section id="sidequests" class="section">
-      <div class="col">
-        <SectionLabel label="~/sidequests" />
-        <div class="empty-state" data-reveal>
-          <span class="empty-state__glyph">—</span>
-          <p class="empty-state__msg">no entries yet</p>
-          <p class="empty-state__hint">side projects and experiments will appear here</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── CONTACT ── -->
-    <section id="contact" class="section">
-      <div class="col">
-        <SectionLabel label="~/contact" />
-        <dl class="contact" data-reveal>
-          <div><dt>email</dt><dd><a href="mailto:eiffelchongsy@outlook.com">eiffelchongsy@outlook.com</a></dd></div>
-          <div><dt>github</dt><dd><a href="https://github.com/eiffelcsy" target="_blank" rel="noopener">github.com/eiffelcsy</a></dd></div>
-          <div><dt>scholar</dt><dd><a href="#" target="_blank" rel="noopener">scholar/eiffelchong</a></dd></div>
-          <div><dt>cv</dt><dd><a href="/cv.pdf">cv.pdf</a></dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <AppFooter />
   </main>
 </template>

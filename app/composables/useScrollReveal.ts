@@ -1,7 +1,15 @@
 export function useScrollReveal() {
+  const arriving = useNuxtApp().isHydrating
+
   onMounted(() => {
     const els = document.querySelectorAll<HTMLElement>('[data-reveal]')
     if (!els.length) return
+
+    // Moving between pages, everything is simply there: nobody should wait for it twice.
+    if (!arriving) {
+      els.forEach((el) => el.classList.add('is-revealed'))
+      return
+    }
 
     const io = new IntersectionObserver(
       (entries) => {
